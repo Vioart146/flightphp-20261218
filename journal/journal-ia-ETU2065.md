@@ -18,8 +18,8 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 1 | 14h51 | Assistant Codex, modele Copilot | corriger et modifier le Validation.php si necessaire | gardee | Ajout de la validation R1/R3/R4 et branchement de `POST /devis` sur les controles existants de disponibilite R2 | Aucun test lance pour cette modification | --- |
-| 2 | | | | | | | |
+| 1 | 14h51 | Assistant Codex, modele Copilot | corriger et modifier le Validation.php si necessaire | gardee | Ajout de la validation R1/R3/R4 et branchement de `POST /devis` sur les controles existants de disponibilite R2 | Aucun test lance pour cette modification | `969635b` |
+| 2 | 16h15 | Assistant Codex, modele Copilot | Modifier le projet existant pour intégrer le calcul R5-R7 et les classes R8-R12 fournies par Kenzo, puis relier le devis complet à `POST /devis`. | Intégration effectuée ; relecture personnelle à faire | Ajout de `TarificationA.php`, intégration de `Fidelite.php`, `Remises.php` et `TarificationB.php`, puis branchement des résultats à la route et à la vue existantes. | Aucun test d'intégration lancé | --- |
 
 ## Bilan personnel (trois à cinq lignes)
 

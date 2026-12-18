@@ -17,8 +17,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 1 | 18/12/2026, heure à préciser | 1 | Relecture et integration du niveau 1 : validation R1/R3/R4 et branchement de la disponibilite R2 dans `POST /devis` (avec assistance IA) | À renseigner après commit | date du jour 12-18-26, depart 12-19-26, arrivee 12-17-26: refus | Relire le code et faire les essais du sujet avant de confirmer le niveau. |
-| 2 | | | | | | |
+| 1 | 18/12 15h55 | 1 | Relecture et integration du niveau 1 : validation R1/R3/R4 et branchement de la disponibilite R2 dans `POST /devis` | `969635b` | date du jour 12-18-26, depart 12-19-26, arrivee 12-17-26: refus | Relire le code et faire les essais du sujet avant de confirmer le niveau. |
+| 2 | 18/12, 16h15 | 2 | Calcul des tarifs R5-R7 et intégration des classes R8-R12 fournies par Kenzo dans `POST /devis` | --- | Aucun essai d'intégration lancé | Relire le code et vérifier les exemples du sujet avant de confirmer le niveau. |
 | 3 | | | | | | |
 
 ## Relectures croisées

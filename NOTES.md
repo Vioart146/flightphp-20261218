@@ -16,6 +16,8 @@
 - `src/Dates.php` : lecture stricte des dates et calcul des nuits (fourni).
 - `src/Validation.php` : dates, capacité, adultes, durée et existence du bungalow (R1, R3, R4).
 - `src/Disponibilite.php` : recherche des conflits de réservations et de fermetures (R2).
+- `src/TarificationA.php` : saison, majoration du vendredi/samedi, prix des nuits et séjour minimum (R5-R7).
+- `src/Fidelite.php`, `src/Remises.php`, `src/TarificationB.php` : historique client, choix de remise, taxe et acompte (R8-R12).
 - `public/index.php` : reçoit le formulaire `POST /devis`, appelle les contrôles et transmet le résultat à la page.
 - `app/views/accueil.php` : formulaire et affichage des erreurs ou du résultat.
 
@@ -36,6 +38,24 @@ Les décisions ci-dessous correspondent au code relu. Les essais pratiques reste
 | 9 | R2 | Départ et nouvelle arrivée le même jour | Autoriser : les périodes sont semi-ouvertes et ne partagent pas de nuit. | Ylang, 16-18 janvier : à faire. |
 | 10 | R2 | Une nuit commune avec une réservation confirmée | Refuser. | Ylang, 13-15 janvier : à faire. |
 | 11 | R2 | Période de fermeture | Refuser si le séjour partage au moins une nuit avec la fermeture. | Vanille, 2-4 mars : à faire. |
+
+## Niveau 2 : intégration et cas à vérifier
+
+La partie A calcule le prix nuit par nuit et fournit à la partie B le sous-total et l'indicateur « contient au moins une nuit haute saison ». La partie B calcule ensuite la remise retenue, le net, la taxe, le total et l'acompte. Le devis complet ne s'affiche qu'après les contrôles de validation, de disponibilité et de séjour minimal.
+
+| Règle | Cas à vérifier | Résultat attendu |
+|---|---|---|
+| R5-R6 | Vanille, jeudi 4 février 2027 | 180 000 Ar |
+| R5-R6 | Vanille, vendredi 5 février 2027 | 216 000 Ar |
+| R5-R6 | Vanille, vendredi 16 juillet 2027 | 324 000 Ar |
+| R7 | 24-27 décembre 2027 | Refus : minimum 5 nuits |
+| R7 | 14-16 juillet 2027 | Refus : minimum 3 nuits |
+| R8-R10 | Exemple C du sujet | Remise longue durée de 10 %, pas de cumul avec fidélité |
+| R9 | Exemple E du sujet | Pas de remise fidélité, car une nuit est haute saison |
+| R11 | Exemple F du sujet | Taxe de 28 000 Ar pour les sept premières nuits |
+| R12 | Exemple G du sujet | Acompte égal au net car arrivée dans moins de 7 jours |
+
+Ces cas sont les attentes du sujet, pas des résultats de tests. Les tests d'intégration restent à effectuer.
 
 ## Chevauchement des périodes
 
@@ -71,4 +91,4 @@ Les décisions ci-dessous correspondent au code relu. Les essais pratiques reste
 
 ## État de vérification
 
-Le code du niveau 1 est intégré à `POST /devis`. Les essais fonctionnels et la relecture croisée sont à effectuer et à consigner avant de déclarer le niveau définitivement validé.
+Les niveaux 1 et 2 sont intégrés à `POST /devis`. Aucun essai d'intégration n'a été lancé pour le moment

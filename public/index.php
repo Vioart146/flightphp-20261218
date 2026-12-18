@@ -6,6 +6,8 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Disponibilite;
+use Bungalows\TarificationA;
+use Bungalows\TarificationB;
 use Bungalows\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -59,9 +61,21 @@ Flight::route('POST /devis', function (): void {
     $saisie = demande();
     $jour = jourDuFormulaire();
     $erreurs = Validation::valider($db, $saisie, $jour);
+    $tarifA = null;
+    $tarifB = null;
 
-    // La disponibilité ne se vérifie qu'après validation de la demande.
+    // Saison, prix et durée minimale ne sont calculés que si R1, R3 et R4 passent.
     if ($erreurs === []) {
+        $requete = $db->prepare('SELECT prix_base FROM bungalow WHERE id = :id');
+        $requete->execute(['id' => $saisie['id_bungalow']]);
+        $prixBase = (int) $requete->fetchColumn();
+        $tarifA = TarificationA::calculer($prixBase, $saisie['arrivee'], $saisie['depart']);
+
+        if ($tarifA['nombre_nuits'] < $tarifA['nuits_minimum']) {
+            $erreurs[] = 'Ce séjour doit durer au moins ' . $tarifA['nuits_minimum'] . ' nuit(s).';
+        }
+
+        // La disponibilité et le séjour minimal peuvent produire deux refus.
         $disponibilite = new Disponibilite($db);
         if (!$disponibilite->estDisponible(
             $saisie['id_bungalow'],
@@ -70,6 +84,37 @@ Flight::route('POST /devis', function (): void {
         )) {
             $erreurs[] = 'Le bungalow n’est pas disponible pour ces dates.';
         }
+
+        // Partie B : ne calculer le devis complet qu'après tous les contrôles.
+        if ($erreurs === []) {
+            $tarifB = (new TarificationB($db))->calculer(
+                $tarifA['sous_total'],
+                $tarifA['contient_haute_saison'],
+                $saisie['email'],
+                $saisie['adultes'],
+                $saisie['arrivee'],
+                $saisie['depart'],
+                $jour
+            );
+        }
+    }
+
+    $lignes = [];
+    $detail = [];
+    if ($tarifB !== null) {
+        $detail = $tarifA['detail'];
+    }
+    if ($tarifB !== null) {
+        $lignes = [
+            ['Nombre de nuits', (string) $tarifB['nombre_nuits']],
+            ['Sous-total', $tarifB['sous_total']],
+            ['Remise choisie', $tarifB['type_remise'] . ' (' . $tarifB['taux_remise'] . ' %)'],
+            ['Montant de la remise', $tarifB['remise']],
+            ['Net (hors taxe)', $tarifB['net']],
+            ['Taxe de séjour (sur place)', $tarifB['taxe']],
+            ['Total', $tarifB['total']],
+            ['Acompte (en ligne)', $tarifB['acompte']],
+        ];
     }
 
     page([
@@ -77,12 +122,12 @@ Flight::route('POST /devis', function (): void {
         'jour' => $jour,
         'resultat' => [
             'erreurs' => $erreurs,
-            'lignes' => [],
-            'detail' => [],
+            'lignes' => $lignes,
+            'detail' => $detail,
             'reservable' => false,
         ],
         'message' => $erreurs === []
-            ? ['type' => 'ok', 'texte' => 'Demande acceptable.']
+            ? ['type' => 'ok', 'texte' => 'Devis calculé. La réservation sera disponible au niveau 3.']
             : null,
     ]);
 });
