@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -51,6 +52,24 @@ function jourDuFormulaire(): string
 }
 
 Flight::route('GET /', fn () => page());
+
+Flight::route('POST /devis', function (): void {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+    $erreurs = Validation::dates($saisie['arrivee'], $saisie['depart'], $jour);
+
+    page([
+        'saisie' => $saisie,
+        'jour' => $jour,
+        'resultat' => [
+            'erreurs' => $erreurs,
+            'lignes' => [],
+            'detail' => [],
+            'reservable' => false,
+        ],
+        'message' => $erreurs ? null : ['type' => 'ok', 'texte' => 'Dates valides (contrôle R1).'],
+    ]);
+});
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus

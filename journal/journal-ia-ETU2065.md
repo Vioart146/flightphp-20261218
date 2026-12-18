@@ -18,9 +18,9 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
+| 0 | 11h57 | Assistant Codex, modèle Copilot | analyse le projet et lire tp-etudiant.md | Gardee | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `` |
+| 1 | 12h51 | Assistant Codex, modele Copilot | decrire ce que je doit faire dans niveau 1 | Gardee | --- | --- | |
+| 2 | 14h27 | Assistant GitHub, modele Copilot | verifie si R1 dans niveau 1 est correctement terminee, quoi d'autre reste a remplir? | Gardee | --- | Relecture: index.php ligne 55-72, Validation.php | |
 | 3 | | | | | | | |
 
 ## Bilan personnel (trois à cinq lignes)

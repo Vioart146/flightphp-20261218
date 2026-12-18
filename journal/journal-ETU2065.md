@@ -17,7 +17,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
+| 0 | 18/12 14h30 | 1 | Verification des dates d'arrivee et de depart (R1) | `` | date du jour 12-18-26, depart 12-19-26, arrivee 12-17-26 : refus | Les messages seront affiche en brut dans le champ "Résultat" |
 | 1 | | | | | | |
 | 2 | | | | | | |
 | 3 | | | | | | |
