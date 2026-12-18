@@ -19,7 +19,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 1 | 18/12 15h55 | 1 | Relecture et integration du niveau 1 : validation R1/R3/R4 et branchement de la disponibilite R2 dans `POST /devis` | `969635b` | date du jour 12-18-26, depart 12-19-26, arrivee 12-17-26: refus | Relire le code et faire les essais du sujet avant de confirmer le niveau. |
 | 2 | 18/12, 16h15 | 2 | Calcul des tarifs R5-R7 et intégration des classes R8-R12 fournies par Kenzo dans `POST /devis` | `a5f1e34` | Aucun essai d'intégration lancé | Relire le code et vérifier les exemples du sujet avant de confirmer le niveau. |
-| 3 | 18/12, 16h17 | 3 | Annulation logique R13-R14 et intégration de la réservation transactionnelle R15 dans `POST /reserver` | --- | Aucun essai lancé | Faire relire les deux parties et vérifier les paliers, l'insertion et la concurrence. |
+| 3 | 18/12, 16h17 | 3 | Annulation logique R13-R14 et intégration de la réservation transactionnelle R15 dans `POST /reserver` | `cfc09fc` | Aucun essai lancé | Faire relire les deux parties et vérifier les paliers, l'insertion et la concurrence. |
 
 ## Relectures croisées
 
