@@ -19,15 +19,16 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 1 | 14h51 | Assistant Codex, modele Copilot | corriger et modifier le Validation.php si necessaire | gardee | Ajout de la validation R1/R3/R4 et branchement de `POST /devis` sur les controles existants de disponibilite R2 | Aucun test lance pour cette modification | `969635b` |
-| 2 | 16h15 | Assistant Codex, modele Copilot | Modifier le projet existant pour intégrer le calcul R5-R7 et les classes R8-R12 fournies par Kenzo, puis relier le devis complet à `POST /devis`. | Intégration effectuée ; relecture personnelle à faire | Ajout de `TarificationA.php`, intégration de `Fidelite.php`, `Remises.php` et `TarificationB.php`, puis branchement des résultats à la route et à la vue existantes. | Aucun test d'intégration lancé | --- |
+| 2 | 16h15 | Assistant Codex, modele Copilot | corriger l'integration pour ajouter le calcul R5-R7 et les classes R8-R12 fournies par Kenzo, puis relier le devis complet à `POST /devis`. | modifiee | Ajout de `TarificationA.php`, intégration de `Fidelite.php`, `Remises.php` et `TarificationB.php`, puis branchement des résultats à la route et à la vue existantes. | Aucun test d'intégration lancé | `a5f1e34` |
+| 3 | 16h55 | Assistant Codex, modèle Copilot | Intégrer uniquement la livraison importée de Kenzo pour la réservation sûre R15, en l'adaptant au code existant et en conservant l'annulation de la partie A. | gardee | --- | Aucun test ni script de concurrence lancé | --- |
 
 ## Bilan personnel (trois à cinq lignes)
 
-1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
-2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+1. L'IA genere parfois des codes complique et repetitif : on demande lui demande de reecrire pour qu'on puisse le comprendre facilement
+2. Une chose comprise grâce à elle : on peut faire generer un code a un IA mais on reste les seuls a decider a la fin
+3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle : R1
 
 ## Déclaration
 
-- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [x] Je peux expliquer l'ensemble du code livré.

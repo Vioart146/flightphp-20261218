@@ -5,10 +5,9 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\Disponibilite;
-use Bungalows\TarificationA;
-use Bungalows\TarificationB;
-use Bungalows\Validation;
+use Bungalows\Annulation;
+use Bungalows\Devis;
+use Bungalows\Reservation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -60,80 +59,56 @@ Flight::route('POST /devis', function (): void {
     $db = Base::ouvrir();
     $saisie = demande();
     $jour = jourDuFormulaire();
-    $erreurs = Validation::valider($db, $saisie, $jour);
-    $tarifA = null;
-    $tarifB = null;
+    $resultat = (new Devis($db))->calculer($saisie, $jour);
 
-    // Saison, prix et durée minimale ne sont calculés que si R1, R3 et R4 passent.
-    if ($erreurs === []) {
-        $requete = $db->prepare('SELECT prix_base FROM bungalow WHERE id = :id');
-        $requete->execute(['id' => $saisie['id_bungalow']]);
-        $prixBase = (int) $requete->fetchColumn();
-        $tarifA = TarificationA::calculer($prixBase, $saisie['arrivee'], $saisie['depart']);
+    page([
+        'saisie' => $saisie,
+        'jour' => $jour,
+        'resultat' => $resultat,
+        'message' => $resultat['erreurs'] === []
+            ? ['type' => 'ok', 'texte' => 'Devis calculé. Vous pouvez confirmer la réservation.']
+            : null,
+    ]);
+});
 
-        if ($tarifA['nombre_nuits'] < $tarifA['nuits_minimum']) {
-            $erreurs[] = 'Ce séjour doit durer au moins ' . $tarifA['nuits_minimum'] . ' nuit(s).';
-        }
+Flight::route('POST /reserver', function (): void {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
 
-        // La disponibilité et le séjour minimal peuvent produire deux refus.
-        $disponibilite = new Disponibilite($db);
-        if (!$disponibilite->estDisponible(
-            $saisie['id_bungalow'],
-            $saisie['arrivee'],
-            $saisie['depart']
-        )) {
-            $erreurs[] = 'Le bungalow n’est pas disponible pour ces dates.';
-        }
-
-        // Partie B : ne calculer le devis complet qu'après tous les contrôles.
-        if ($erreurs === []) {
-            $tarifB = (new TarificationB($db))->calculer(
-                $tarifA['sous_total'],
-                $tarifA['contient_haute_saison'],
-                $saisie['email'],
-                $saisie['adultes'],
-                $saisie['arrivee'],
-                $saisie['depart'],
-                $jour
-            );
-        }
-    }
-
-    $lignes = [];
-    $detail = [];
-    if ($tarifB !== null) {
-        $detail = $tarifA['detail'];
-    }
-    if ($tarifB !== null) {
-        $lignes = [
-            ['Nombre de nuits', (string) $tarifB['nombre_nuits']],
-            ['Sous-total', $tarifB['sous_total']],
-            ['Remise choisie', $tarifB['type_remise'] . ' (' . $tarifB['taux_remise'] . ' %)'],
-            ['Montant de la remise', $tarifB['remise']],
-            ['Net (hors taxe)', $tarifB['net']],
-            ['Taxe de séjour (sur place)', $tarifB['taxe']],
-            ['Total', $tarifB['total']],
-            ['Acompte (en ligne)', $tarifB['acompte']],
+    try {
+        $db = Base::ouvrir();
+        // Attendre brièvement un verrou actif, puis demander au client de réessayer.
+        $db->exec('PRAGMA busy_timeout = 1000');
+        $resultat = (new Reservation($db))->reserver($saisie, $jour);
+    } catch (Throwable $e) {
+        error_log('Erreur lors de la réservation : ' . $e->getMessage());
+        $resultat = [
+            'erreurs' => ['La réservation n’a pas pu être enregistrée.'],
+            'lignes' => [], 'detail' => [], 'calcul' => null,
+            'reservable' => false, 'id_reservation' => null,
         ];
     }
 
     page([
         'saisie' => $saisie,
         'jour' => $jour,
-        'resultat' => [
-            'erreurs' => $erreurs,
-            'lignes' => $lignes,
-            'detail' => $detail,
-            'reservable' => false,
-        ],
-        'message' => $erreurs === []
-            ? ['type' => 'ok', 'texte' => 'Devis calculé. La réservation sera disponible au niveau 3.']
+        'resultat' => $resultat,
+        'message' => $resultat['id_reservation'] !== null
+            ? ['type' => 'ok', 'texte' => 'Réservation n° ' . $resultat['id_reservation']
+                . ' confirmée. Acompte versé : '
+                . number_format($resultat['calcul']['acompte'], 0, ',', ' ') . ' Ar.']
             : null,
     ]);
 });
 
-// À ajouter pour les niveaux suivants :
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
+Flight::route('POST /annuler/@id', function (string $id): void {
+    $resultat = (new Annulation(Base::ouvrir()))->annuler((int) $id, jourDuFormulaire());
+    page([
+        'message' => [
+            'type' => $resultat['ok'] ? 'ok' : 'erreur',
+            'texte' => $resultat['message'],
+        ],
+    ]);
+});
 
 Flight::start();

@@ -15,7 +15,7 @@ final class Validation
         $depart = $demande['depart'];
 
         if (Dates::lire($arrivee) === null || Dates::lire($depart) === null) {
-            return ['L’arrivée et le départ doivent être de vraies dates au format AAAA-MM-JJ.'];
+            return ['Date invalide : l’arrivée et le départ doivent être de vraies dates au format AAAA-MM-JJ.'];
         }
 
         $adultes = $demande['adultes'];
@@ -23,7 +23,7 @@ final class Validation
 
         $regles = [
             [$arrivee < $jour, 'La date d’arrivée ne peut pas être dans le passé.'],
-            [$depart <= $arrivee, 'La date de départ doit être après la date d’arrivée.'],
+            [$depart <= $arrivee, 'La date de départ doit être strictement après l’arrivée.'],
             [$depart > $arrivee && Dates::ecartJours($arrivee, $depart) > 30, 'Un séjour ne peut pas dépasser 30 nuits.'],
             [$adultes < 1, 'Le séjour doit comprendre au moins un adulte.'],
             [$enfants < 0, 'Le nombre d’enfants ne peut pas être négatif.'],
@@ -41,11 +41,11 @@ final class Validation
         $capacite = $requete->fetchColumn();
 
         if ($capacite === false) {
-            $erreurs[] = 'Le bungalow sélectionné n’existe pas.';
+            $erreurs[] = 'Bungalow inexistant.';
         } elseif ($adultes >= 0 && $enfants >= 0) {
             $places = $adultes + intdiv($enfants + 1, 2);
             if ($places > (int) $capacite) {
-                $erreurs[] = 'La capacité du bungalow est dépassée.';
+                $erreurs[] = 'Capacité du bungalow dépassée.';
             }
         }
 

@@ -18,6 +18,10 @@
 - `src/Disponibilite.php` : recherche des conflits de réservations et de fermetures (R2).
 - `src/TarificationA.php` : saison, majoration du vendredi/samedi, prix des nuits et séjour minimum (R5-R7).
 - `src/Fidelite.php`, `src/Remises.php`, `src/TarificationB.php` : historique client, choix de remise, taxe et acompte (R8-R12).
+- `src/Devis.php` : orchestration commune des contrôles et du calcul R1-R12.
+- `src/Reservation.php` : recalcul et insertion dans une transaction `BEGIN IMMEDIATE` (R15).
+- `src/Annulation.php` : annulation logique, pénalité et remboursement (R13-R14).
+- `concurrence.php` : démonstration de concurrence sur une base SQLite temporaire.
 - `public/index.php` : reçoit le formulaire `POST /devis`, appelle les contrôles et transmet le résultat à la page.
 - `app/views/accueil.php` : formulaire et affichage des erreurs ou du résultat.
 
@@ -75,6 +79,20 @@ Ces cas sont les attentes du sujet, pas des résultats de tests. Les tests d'int
 | 2 à 6 jours | 70 % | 4 à 13 jours : 70 % |
 | 0 à 1 jour ou arrivée dépassée | 100 % | 0 à 3 jours ou arrivée dépassée : 100 % |
 
+La classe `Annulation` et la route `POST /annuler/@id` implémentent la partie A. La pénalité haute saison dépend seulement de la saison de la nuit d'arrivée. L'annulation conserve la ligne et renseigne le statut, la pénalité, le remboursement et la date.
+
+La classe `Reservation` et la route `POST /reserver` implémentent la partie B. Elles prennent le verrou avant de recalculer le devis et d'insérer la réservation ; les montants du formulaire ne sont pas utilisés. En cas de refus, la transaction est annulée. `concurrence.php` illustre le cas sans verrou et le cas protégé avec deux connexions.
+
+| Règle | Cas limite | Décision prévue | Vérification |
+|---|---|---|---|
+| R15 | Un devis devient occupé avant confirmation | Refaire les contrôles sous verrou et refuser sans insertion. | À vérifier : aucune réservation en double. |
+| R15 | Erreur pendant l'insertion | Annuler la transaction pour permettre un nouvel essai. | À vérifier avec une panne simulée. |
+| R9/R15 | L'historique du client change après le devis | Recalculer la fidélité au moment de réserver. | À vérifier avec un séjour annulé entre devis et confirmation. |
+| R15 | Montants ajoutés ou falsifiés dans le POST | Les ignorer ; calculer les montants côté serveur. | À vérifier en envoyant des montants modifiés. |
+| R15 | La première transaction valide sa réservation | La seconde voit le conflit si elle réessaie après le commit. | À vérifier avec `concurrence.php`. |
+
+Les paliers d'annulation, la transaction et la démonstration de concurrence restent à vérifier en local.
+
 ## Réponses aux questions du sujet
 
 1. Deux séjours se chevauchent si `arrivée1 < départ2` et `arrivée2 < départ1`.
@@ -91,4 +109,4 @@ Ces cas sont les attentes du sujet, pas des résultats de tests. Les tests d'int
 
 ## État de vérification
 
-Les niveaux 1 et 2 sont intégrés à `POST /devis`. Aucun essai d'intégration n'a été lancé pour le moment
+Les niveaux 1 et 2 sont intégrés à `POST /devis`, et le niveau 3 est intégré à `POST /annuler/@id` et `POST /reserver`. Aucun essai du niveau 3 n'a été lancé après cette intégration. Vérifier les refus, les données enregistrées et `concurrence.php`, puis faire la relecture croisée.
