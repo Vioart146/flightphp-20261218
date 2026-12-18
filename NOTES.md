@@ -1,7 +1,7 @@
 # Notes du binôme
 
-**Binôme :** Prénom NOM (A) et Prénom NOM (B)
-**Groupe / classe :**
+**Binôme :** Vioart Vidoc RAVOAHANGY ANDRIANTSIMIANGY (A) et Kenzo MAHARAVO (B)
+**Groupe / classe :** Groupe B/ P18
 
 ## Répartition du travail
 
