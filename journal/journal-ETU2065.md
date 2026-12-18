@@ -17,8 +17,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | | | | | | |
+| 1 | 18/12/2026, heure à préciser | 1 | Relecture et integration du niveau 1 : validation R1/R3/R4 et branchement de la disponibilite R2 dans `POST /devis` (avec assistance IA) | À renseigner après commit | date du jour 12-18-26, depart 12-19-26, arrivee 12-17-26: refus | Relire le code et faire les essais du sujet avant de confirmer le niveau. |
 | 2 | | | | | | |
 | 3 | | | | | | |
 
@@ -28,7 +27,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | `8acf9bb` | Relire la disponibilité R2 de Kenzo, ses bornes et son filtre `CONFIRMEE`. La partie R1 n'a pas ete bien integree | --- |
 | 2 | | | |
 | 3 | | | |
 

@@ -1,37 +1,74 @@
 # Notes du binôme
 
-**Binôme :** Vioart Vidoc RAVOAHANGY ANDRIANTSIMIANGY (A) et Kenzo MAHARAVO (B)
-**Groupe / classe :** Groupe B/ P18
+**Binôme :** Vioart Vidoc RAVOAHANGY ANDRIANTSIMIANGY (A) et Kenzo MAHARAVO (B)  
+**Groupe / classe :** Groupe B / P18
 
 ## Répartition du travail
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | Validation R1, R3, R4 et intégration à `/devis` | Disponibilité R2 |
+| 2 | Saisons, prix par nuit et séjour minimal (R5-R7) | Remises, taxe et acompte (R8-R12) |
+| 3 | Annulation (R13-R14) | Réservation sûre (R9, R15) |
 
 ## Architecture choisie
 
-Classes créées dans `src/` et rôle de chacune (une ligne par classe).
+- `src/Dates.php` : lecture stricte des dates et calcul des nuits (fourni).
+- `src/Validation.php` : dates, capacité, adultes, durée et existence du bungalow (R1, R3, R4).
+- `src/Disponibilite.php` : recherche des conflits de réservations et de fermetures (R2).
+- `public/index.php` : reçoit le formulaire `POST /devis`, appelle les contrôles et transmet le résultat à la page.
+- `app/views/accueil.php` : formulaire et affichage des erreurs ou du résultat.
 
-## Cas limites repérés (au moins 5)
+## Niveau 1 : cas limites et décisions
 
-| N° | Exigence | Cas limite | Décision prise | Comment vérifié |
+Les décisions ci-dessous correspondent au code relu. Les essais pratiques restent à noter après vérification par le binôme.
+
+| N° | Règle | Cas | Décision | Vérification à faire / résultat |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | R1 | Date impossible, comme le 30 février | Refuser ; ce refus est seul affiché. | Essai HTTP avec une date invalide : à faire. |
+| 2 | R1 | Arrivée le jour simulé | Autoriser si les autres règles passent. | Essai formulaire : à faire. |
+| 3 | R1 | Arrivée avant le jour simulé | Refuser comme arrivée passée. | Essai formulaire : à faire. |
+| 4 | R1 | Départ égal ou antérieur à l'arrivée | Refuser. | Essai formulaire : à faire. |
+| 5 | R3 | Vanille, 2 adultes et 5 enfants | Refuser : 5 places requises pour une capacité de 4. | Essai formulaire : à faire. |
+| 6 | R3 | Vanille, 2 adultes et 4 enfants | Accepter au titre de la capacité : 4 places requises. | Essai formulaire : à faire. |
+| 7 | R4 | 0 adulte et 1 enfant | Refuser : il faut au moins un adulte. | Essai formulaire : à faire. |
+| 8 | R4 | Séjour de 31 nuits | Refuser ; 30 nuits restent permises. | Tester 30 puis 31 nuits. |
+| 9 | R2 | Départ et nouvelle arrivée le même jour | Autoriser : les périodes sont semi-ouvertes et ne partagent pas de nuit. | Ylang, 16-18 janvier : à faire. |
+| 10 | R2 | Une nuit commune avec une réservation confirmée | Refuser. | Ylang, 13-15 janvier : à faire. |
+| 11 | R2 | Période de fermeture | Refuser si le séjour partage au moins une nuit avec la fermeture. | Vanille, 2-4 mars : à faire. |
 
-## Table de décision de l'annulation
+## Chevauchement des périodes
+
+| Période 1 | Période 2 | Chevauchement ? |
+|---|---|---|
+| 10 → 14 janvier | 14 → 16 janvier | Non |
+| 10 → 14 janvier | 13 → 15 janvier | Oui |
+| 10 → 20 janvier | 12 → 13 janvier | Oui |
+| 10 → 12 janvier | 10 → 12 janvier | Oui |
+
+## Table de décision de l'annulation (préparation niveau 3)
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
 |---|---|---|
-| | | |
+| 14 jours ou plus | 0 % | 28 jours ou plus : 0 % |
+| 7 à 13 jours | 30 % | 14 à 27 jours : 30 % |
+| 2 à 6 jours | 70 % | 4 à 13 jours : 70 % |
+| 0 à 1 jour ou arrivée dépassée | 100 % | 0 à 3 jours ou arrivée dépassée : 100 % |
 
-## Réponses aux questions
+## Réponses aux questions du sujet
 
-1. 
-2. 
+1. Deux séjours se chevauchent si `arrivée1 < départ2` et `arrivée2 < départ1`.
+2. Le nouveau client peut arriver le jour où le précédent part : le bungalow est libéré puis préparé ce jour-là, et aucune nuit n'est partagée.
+3. « Non cumulable » signifie qu'on choisit une seule remise parmi celles qui s'appliquent. « Non applicable » signifie que la remise fidélité est exclue pendant un séjour contenant une nuit de haute saison.
+4. La taxe ne porte que sur les sept premières nuits : 2 adultes × 2 000 Ar × 7 = 28 000 Ar.
+5. En haute saison, les seuils de jours sont doublés. À 13 jours d'une arrivée haute saison, la pénalité est de 70 % ; à 13 jours d'une arrivée hors haute saison, elle est de 30 %.
+6. Une suppression définitive ferait perdre l'historique de la réservation et les informations d'annulation, notamment la pénalité et le remboursement.
+7. Sans transaction, deux demandes peuvent toutes deux constater que le bungalow est libre avant que l'une insère sa réservation. `BEGIN IMMEDIATE` verrouille l'écriture dès le début ; la seconde vérification voit ensuite la première réservation et doit être refusée.
 
 ## Bogue le plus instructif
 
-Cinq lignes : le symptôme, la cause, la correction.
+À compléter après avoir observé un bogue réel : symptôme, cause, correction et vérification. Ne pas inscrire un incident qui n'a pas été constaté.
+
+## État de vérification
+
+Le code du niveau 1 est intégré à `POST /devis`. Les essais fonctionnels et la relecture croisée sont à effectuer et à consigner avant de déclarer le niveau définitivement validé.
